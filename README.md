@@ -41,3 +41,14 @@ Mã nằm trong `src/`. Sửa xong chạy `python3 build.py` để ghép lại t
 
 - [three.js](https://threejs.org), giấy phép MIT (`vendor/three.LICENSE`)
 - Phông chữ Alegreya Sans, giấy phép OFL (`vendor/fonts/LICENSE`)
+
+## Bản 2026 theo mặt bằng thật
+
+https://bathanhn3.github.io/hanoi-xua-nay/2026/
+
+Hồ, sông, đường, cầu và khoảng 472.000 ngôi nhà đặt theo toạ độ thật, tỷ lệ mét. Bản này phải xem qua web, vì dữ liệu được tải dần theo từng ô 1 km.
+
+- `2026/app.js`, `2026/worker.js`: dựng cảnh 3D.
+- `2026/d/`: dữ liệu đã nén. `cong-cu/2026/`: mã Python đã dùng để tạo dữ liệu.
+- Dữ liệu trong `2026/d/` dẫn xuất từ © những người đóng góp OpenStreetMap, theo giấy phép [ODbL](https://opendatacommons.org/licenses/odbl/). Mặt bằng nhà có thêm Google Open Buildings (CC BY 4.0) và Microsoft Building Footprints (ODbL), lấy qua kho [hanoi-traffic-model](https://github.com/mrdo19111911/hanoi-traffic-model) và [Hanoi-LOD1-Buildings](https://github.com/hungv76/Hanoi-LOD1-Buildings). Đường sá lấy qua [geojson-hanoi-data](https://github.com/IchigoMazone/geojson-hanoi-data).
+- Chiều cao nhà phần lớn là ước lượng. Màu sắc, cửa sổ và vị trí cây là minh hoạ.
