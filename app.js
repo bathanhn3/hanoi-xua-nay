@@ -855,7 +855,7 @@ function frame(now) {
   const near = walk || view.d < 850; if (near) movePeople(dt, T); else robeM.visible = headM.visible = bareM.visible = poleM.visible = false; if (walk || view.d < 1150) fleets.forEach(f => f.move(dt)); else fleets.forEach(f => f.m.visible = false); moveTrains(dt); moveEles(dt, T); moveBoats(dt, T);
   sky.position.copy(cam.position); shT += dt; const mv = Math.hypot(view.x - lastSh[0], view.z - lastSh[1]) > view.d * .05 || Math.abs(view.d - lastSh[2]) > view.d * .05, wm = walk && Math.hypot(cam.position.x - lastSh[3], cam.position.z - lastSh[4]) > 14; if ((shadowDirty || mv || wm) && shT > (playing ? .3 : .09)) { updShadow(); shT = 0; }
   cullView(now); renderer.render(scene, cam); labels();
-  frames++; if (frames > 40) { slow = slow * .95 + raw * .05; if (frames % 60 === 0 && slow > .034 && (PR > .8 || QL > .4)) { if (PR > .8) needPR = Math.max(.8, PR * .82); else QL = Math.max(.4, QL * .7); slow = .02; } }
+  if (raw < .25) frames++; if (raw < .25 && frames > 40) { slow = slow * .95 + raw * .05; if (frames % 60 === 0 && slow > .034 && (PR > .8 || QL > .4)) { if (PR > .8) needPR = Math.max(.8, PR * .82); else QL = Math.max(.4, QL * .7); slow = .02; } }
 }
 function start() {
   const h0 = 8.4; setHour(h0); slider.value = h0; showHour(h0); goYear(1685); resize(); applyOrbit(); movePeople(0, 0); updShadow(); showEvent(EV[0], false); Object.assign(view, { d: REDUCED ? 820 : 1900, az: REDUCED ? .95 : 1.5, pol: REDUCED ? 1.06 : .85 }); fly(wx(425), wz(302), 800, .95, 1.1, .7);
