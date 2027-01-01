@@ -92,7 +92,9 @@ def roadset(y,f):
         elif not(named or (inq and D>.06) or (D>.17 and r<.36)):continue
         o.append((3 if c==3 and y>=1911 else 2,(12 if y>=1911 else 7) if c==3 else 6 if y>=1911 else 4.5,l))
     return o
-CIT=[(-460,1268),(-250,1222),(-235,1262),(-120,1238),(-130,1196),(120,1140),(132,1182),(262,1152),(250,1110),(470,1068),(684,1088),(640,870),(600,640),(645,628),(622,512),(578,520),(530,250),(478,-34),(262,8),(255,-32),(128,-10),(135,32),(-210,98),(-218,58),(-345,80),(-338,122),(-640,160),(-604,380),(-572,560),(-615,570),(-592,690),(-550,680),(-500,960)]
+PX=lambda P:[(round(-460+1.77*(a-225),1),round(1268-1.77*(b-90),1)) for a,b in P]
+CIT=PX([(218,52),(268,70),(275,90),(405,113),(420,95),(490,105),(507,130),(606,150),(625,132),(685,143),(703,166),(812,192),(826,175),(888,183),(850,240),(838,240),(815,338),(838,352),(842,395),(826,432),(800,440),(776,555),(797,575),(801,620),(786,650),(772,658),(748,785),(762,805),(752,838),(702,816),(690,800),(603,778),(588,800),(505,797),(490,772),(388,745),(366,765),(300,765),(268,742),(262,722),(160,700),(150,716),(105,712),(135,680),(152,676),(172,558),(150,545),(147,480),(165,450),(188,443),(207,335),(185,322),(183,268),(203,232),(222,225),(243,112),(232,100)])
+GATE=PX([(546,140),(829,404),(655,793),(214,712),(198,390)]);ROADC=[PX(p) for p in ([(546,140),(556,462),(510,752)],[(332,102),(214,712)],[(770,180),(655,793)],[(198,390),(442,434)],[(558,394),(829,404)],[(238,585),(690,665)],[(556,462),(800,500)])]
 rng=np.random.default_rng(1885);random.seed(1885)
 def rect(c,s,a):
     u=(math.cos(a),math.sin(a));v=(-u[1],u[0]);return Polygon([(c[0]+i*s[0]/2*u[0]+j*s[1]/2*v[0],c[1]+i*s[0]/2*u[1]+j*s[1]/2*v[1]) for i,j in((-1,-1),(1,-1),(1,1),(-1,1))])
@@ -101,10 +103,11 @@ def build(y):
     wl=vec(f['w'],300);rv=unary_union(vec(f['riv'],3000,2.5,6000)).buffer(0)
     UW=unary_union([rv,*wl]).buffer(0);UB=UW.intersection(BX)
     if y==1885:
-        cit=Polygon(CIT);moat=cit.buffer(34,join_style=2).difference(cit.buffer(13,join_style=2));br=[box(-20,1100,16,1400),LineString([(560,800),(720,765)]).buffer(9),LineString([(380,40),(360,-90)]).buffer(9),LineString([(-420,160),(-440,40)]).buffer(9),LineString([(-520,640),(-680,660)]).buffer(9)]
+        cit=Polygon(CIT).buffer(0);moat=cit.buffer(48,join_style=2,mitre_limit=2).difference(cit.buffer(7,join_style=2,mitre_limit=2));cc=cit.centroid
+        br=[LineString([(gx,gy),(gx+(gx-cc.x)/math.hypot(gx-cc.x,gy-cc.y)*75,gy+(gy-cc.y)/math.hypot(gx-cc.x,gy-cc.y)*75)]).buffer(7) for gx,gy in GATE]
         UB=UB.union(moat.difference(unary_union(br))).buffer(0)
     rs=roadset(y,f)
-    if y==1885:rs+=[(2,6,LineString(p)) for p in ([(-5,1150),(-30,640),(-60,330)],[(-585,650),(-30,640),(625,770)],[(366,0),(430,1035)],[(-430,110),(-345,1180)])]
+    if y==1885:rs+=[(2,6,LineString(p)) for p in ROADC]
     cau=unary_union([l.buffer(wd/2+2.5) for c,wd,l in rs if c==3 or y==1885]);UB=UB.difference(unary_union([cau,*HKI]).difference(rv)).buffer(0);UB=unary_union([p for p in polysof(UB) if p.area>250])
     # ---- đường
     w=W();g=collections.defaultdict(list)
@@ -253,7 +256,7 @@ def build(y):
     for n_,pt_ in (('Hồ Hoàn Kiếm',(1290,-250)),('Hồ Tây',(-1400,2600)),('Hồ Trúc Bạch',(-250,1750)),('Hồ Bảy Mẫu',(340,-2150)),('Hồ Thiền Quang',(600,-1290))):
         for p in polysof(UB):
             if p.contains(Point(pt_)):area[n_]=round(p.area/1e4,1)
-    json.dump(dict(bb=BB,g=[int(gx),int(gy)],y=y,o=idx,ho=[],s=area,**({'cit':CIT} if y==1885 else {}),T=[float(v) for v in L[YR[y]]['T']]),open(D+'/muc.json','w'),ensure_ascii=False,separators=(',',':'))
+    json.dump(dict(bb=BB,g=[int(gx),int(gy)],y=y,o=idx,ho=[],s=area,**({'cit':CIT,'gate':GATE} if y==1885 else {}),T=[float(v) for v in L[YR[y]]['T']]),open(D+'/muc.json','w'),ensure_ascii=False,separators=(',',':'))
     print(y,'duong',len(it),round(sum(l.length for _,_,l in it)/1000),'km | nha thua',n1,'nha ban do',n2-n1,'nha lang',len(H)-n2,'| cay',len(C),'|',round(tot/1e6,2),'MB',area,'nuoc ha',round(UB.area/1e4),flush=True)
 shutil.rmtree(OUT,ignore_errors=True)
 for y in ([int(a) for a in sys.argv[1:]] or YR):build(y)
