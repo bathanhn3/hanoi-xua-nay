@@ -205,20 +205,19 @@ $('#hour').oninput = e => setHour(+e.target.value); $('#info').onclick = () => $
 
 /* ---------- Tải nhà theo khoảng cách ---------- */
 const RAD = MOBILE ? 3600 : 1e9; let busy = 0, done = 0, fail = 0;
-function feed() { while (busy < NW * 2) { let b = null, m = 1e18; for (const t of tiles) if (!t.st) { const d = (t.x - view.x) ** 2 + (t.z - view.z) ** 2; if (d < m) { m = d; b = t; } } if (!b || m > RAD * RAD) break; b.st = 1; busy++; job('n', `n_${b.ix}_${b.iy}`, { ix: b.ix, iy: b.iy, bb: BB }).then(r => { queue.push([b, r]); wake(); }, () => { b.st = 3; fail++; busy--; }); }
+function feed() { while (busy < NW * 2) { let b = null, m = 1e18; for (const t of tiles) if (!t.st) { const d = (t.x - view.x) ** 2 + (t.z - view.z) ** 2; if (d < m) { m = d; b = t; } } if (!b || m > RAD * RAD) break; b.st = 1; busy++; job('n', `n_${b.ix}_${b.iy}`, { ix: b.ix, iy: b.iy, bb: BB }).then(r => { addTile(b, r); busy--; done++; wake(); feed(); }, () => { b.st = 3; fail++; busy--; }); }
   if (MOBILE) for (const t of tiles) if (t.st === 2 && Math.hypot(t.x - view.x, t.z - view.z) > RAD * 1.5) { for (const m of [t.wall, t.roof]) { scene.remove(m); m.geometry.index.array.length > 6 && m.geometry.dispose(); m.geometry.dispose(); } t.wall = t.roof = null; t.st = 0; done--; } }
-const queue = [];
 
 /* ---------- Vòng lặp ---------- */
 let last = performance.now(), slow = .016, fc = 0, dock = $('#prog');
 function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, .05); U.uT.value += dt;
-  for (const t0 = performance.now(); queue.length && performance.now() - t0 < 5;) { const [t, r] = queue.shift(); addTile(t, r); busy--; done++; wake(); } feed(); const need = tiles.reduce((s, t) => s + (t.st === 1), 0); dock.hidden = !need; if (need) dock.textContent = `Đang dựng nhà: ${done}/${MOBILE ? done + need : tiles.length} ô`;
+  feed(); const need = tiles.reduce((s, t) => s + (t.st === 1), 0); dock.hidden = !need; if (need) dock.textContent = `Đang dựng nhà: ${done}/${MOBILE ? done + need : tiles.length} ô`;
   if (fly) { fly.t = Math.min(1, fly.t + raw * 1000 / fly.ms); const k = ease(fly.t); for (const q of ['x', 'z', 'az', 'pol']) view[q] = lerp(fly.a[q], fly.b[q], k); view.d = Math.exp(lerp(Math.log(fly.a.d), Math.log(fly.b.d), k)) * (1 + Math.sin(k * Math.PI) * fly.hop * .6); if (fly.t >= 1) { Object.assign(goal, fly.b); fly = null; } wake(); }
   else { const s = 420 * dt; if (keys.ArrowLeft || keys.KeyA) pan(s, 0); if (keys.ArrowRight || keys.KeyD) pan(-s, 0); if (keys.ArrowUp || keys.KeyW) pan(0, s); if (keys.ArrowDown || keys.KeyS) pan(0, -s); if (keys.KeyQ) goal.az -= dt; if (keys.KeyE) goal.az += dt; const k = CALM ? 1 : 1 - Math.exp(-dt * 11); let m = 0; for (const q of ['x', 'z', 'd', 'az', 'pol']) { const e = (goal[q] - view[q]) * k; view[q] += e; m += Math.abs(e) / (q === 'az' || q === 'pol' ? .0004 : view.d * .0003); } if (m > 1) wake(); }
   idle += dt; place(); const sh = shade(); if (sh || dirty || LOD.c.distanceTo(cam.position) > view.d * .01 || LOD.q.angleTo(cam.quaternion) > .01) { lod(); LOD.c.copy(cam.position); LOD.q.copy(cam.quaternion); dirty = false; } if (sh) renderer.shadowMap.needsUpdate = true;
   if (idle < 1.2 || ((fc & 3) === 0 && view.d < 3000 && !CALM)) { renderer.render(scene, cam); labels(); } fc++;
-  if (raw < .25 && idle < 1 && fc > 60) { slow = slow * .96 + raw * .04; if (fc % 90 === 0 && slow > .03) { if (PR > 1) { PR = Math.max(1, PR * .8); resize(); } else if (Q > .3) { Q *= .75; dirty = true; } slow = .018; } }
+  if (raw < .25 && idle < 1 && fc > 60 && !need) { slow = slow * .96 + raw * .04; if (fc % 90 === 0 && slow > .03) { if (PR > 1) { PR = Math.max(1, PR * .8); resize(); } else if (Q > .3) { Q *= .75; dirty = true; } slow = .018; } }
 }
 Object.assign(window, { __h: { view, goal, go, openP, PL, setHour, renderer, tiles, scene, cam, get done() { return done; }, get fail() { return fail; }, get alive() { return alive; }, get PR() { return PR; } } });
 setHour(8.5); resize(); place(); if (!CALM) { Object.assign(view, { d: 11000, pol: .5, az: -.2 }); go({ ...goal }, 4200); }
