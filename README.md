@@ -42,13 +42,14 @@ Mã nằm trong `src/`. Sửa xong chạy `python3 build.py` để ghép lại t
 - [three.js](https://threejs.org), giấy phép MIT (`vendor/three.LICENSE`)
 - Phông chữ Alegreya Sans, giấy phép OFL (`vendor/fonts/LICENSE`)
 
-## Bản 2026 theo mặt bằng thật
+## Bản dựng theo bản đồ thật, 1885 đến 2026
 
-https://bathanhn3.github.io/hanoi-xua-nay/2026/
+https://bathanhn3.github.io/hanoi-xua-nay/ban-do/
 
-Hồ, sông, đường, cầu và khoảng 472.000 ngôi nhà đặt theo toạ độ thật, tỷ lệ mét. Bản này phải xem qua web, vì dữ liệu được tải dần theo từng ô 1 km.
+Bảy mốc năm: 1885, 1911, 1925, 1936, 1942, 1968, 2026. Mỗi năm cũ dựng theo một tấm bản đồ đo đạc, nắn về toạ độ thật theo mạng phố còn đến nay. Nút “Bản đồ gốc” trải chính tấm bản đồ đó lên mặt đất để đối chiếu. Trang phải xem qua web vì dữ liệu tải dần.
 
-- `2026/app.js`, `2026/worker.js`: dựng cảnh 3D.
-- `2026/d/`: dữ liệu đã nén. `cong-cu/2026/`: mã Python đã dùng để tạo dữ liệu.
-- Dữ liệu trong `2026/d/` dẫn xuất từ © những người đóng góp OpenStreetMap, theo giấy phép [ODbL](https://opendatacommons.org/licenses/odbl/). Mặt bằng nhà có thêm Google Open Buildings (CC BY 4.0) và Microsoft Building Footprints (ODbL), lấy qua kho [hanoi-traffic-model](https://github.com/mrdo19111911/hanoi-traffic-model) và [Hanoi-LOD1-Buildings](https://github.com/hungv76/Hanoi-LOD1-Buildings). Đường sá lấy qua [geojson-hanoi-data](https://github.com/IchigoMazone/geojson-hanoi-data).
-- Chiều cao nhà phần lớn là ước lượng. Màu sắc, cửa sổ và vị trí cây là minh hoạ.
+- `ban-do/`: trang và dữ liệu các năm cũ. `2026/d/`: dữ liệu năm 2026.
+- `cong-cu/`: mã Python đã dùng để tạo dữ liệu.
+- Bản đồ gốc (phạm vi công cộng, qua Wikimedia Commons): Plan de la ville de Hanoï các năm 1885, 1911, 1925, 1936, 1942, Thư viện Quốc gia Pháp; Ha Noi loạt L909 tỷ lệ 1:12.500 năm 1968, quân đội Mỹ.
+- Phần phỏng đoán: chiều cao nhà, mái, màu, cây, ranh từng nhà trong khu phố dày, nhà trong làng, và phần nằm ngoài mép mỗi tấm bản đồ.
+- Dữ liệu 2026 và thửa nhà dùng lại cho các năm cũ dẫn xuất từ © những người đóng góp OpenStreetMap, giấy phép [ODbL](https://opendatacommons.org/licenses/odbl/), cùng Google Open Buildings (CC BY 4.0) và Microsoft Building Footprints (ODbL), lấy qua các kho [hanoi-traffic-model](https://github.com/mrdo19111911/hanoi-traffic-model), [Hanoi-LOD1-Buildings](https://github.com/hungv76/Hanoi-LOD1-Buildings) và [geojson-hanoi-data](https://github.com/IchigoMazone/geojson-hanoi-data).
