@@ -4,7 +4,7 @@ Mô phỏng 3D Hà Nội theo từng năm, chạy ngay trong trình duyệt. Ké
 
 **Xem trực tiếp: https://bathanhn3.github.io/hanoi-xua-nay/**
 
-Hoặc tải `index.html` về rồi mở bằng trình duyệt. Không cần cài đặt, không cần mạng. Xem trên máy tính sẽ mượt hơn điện thoại.
+Hoặc tải `ha-noi-mot-file.html` về rồi mở bằng trình duyệt. Không cần cài đặt, không cần mạng. Xem trên máy tính sẽ mượt hơn điện thoại.
 
 ## Cách dùng
 
@@ -28,7 +28,7 @@ Danh sách nguồn nằm trong nút dấu hỏi của trang.
 
 ## Sửa mã
 
-Mã nằm trong `src/`. Sửa xong chạy `python3 build.py` để ghép lại thành `index.html`.
+Mã nằm trong `src/`. Sửa xong chạy `python3 build.py` để ghép lại thành bản web (`index.html`, `app.js`) và bản một file (`ha-noi-mot-file.html`).
 
 | File | Việc |
 | --- | --- |

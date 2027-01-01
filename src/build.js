@@ -14,7 +14,8 @@ class Builder {
   life(a, e) { LB = a; LE = e; return this; }
   out() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); if (this.keepLife) g.setAttribute('aLife', new THREE.Float32BufferAttribute(this.l, 2)); return g; }
 }
-const G_BOX = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
+/* hộp không có mặt đáy, vì đáy nhà không bao giờ thấy */
+const G_FULL = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), G_BOX = new THREE.BufferGeometry(); ['position', 'normal'].forEach(k => { const a = G_FULL.attributes[k].array, o = []; for (let i = 0; i < 36; i++) if (i < 18 || i >= 24) o.push(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]); G_BOX.setAttribute(k, new THREE.Float32BufferAttribute(o, 3)); });
 /* mái bốn phía, góc đao cong */
 function roof(b, w, d, h, y, col, lift = 1.4, x0 = 0, z0 = 0) {
   const rx = Math.max(w * .12, (w - d) / 2 + d * .12), N = 8, M = 4, dark = new THREE.Color(col).multiplyScalar(.62).getStyle(), mid = new THREE.Color(col).multiplyScalar(.9).getStyle();
@@ -54,7 +55,7 @@ function colonial(b, sx, sy, r, o) {
   if (flat) b.box(w + 1, 1.1, d + 1, '#e6dcc2', 0, .8 + h, 0); else roof(b, w + 2.4, d + 2.4, Math.min(w, d) * .36, .8 + h, rc, 0); mark(x, z, w + 2, d + 2, r);
 }
 function slab(b, sx, sy, r, w, h, d, col, o = {}) { const x = wx(sx), z = wz(sy); b.at(x, .3, z, r); b.box(w, h, d, col); const n = Math.round(h / (o.fh || 3.6)); for (let i = 1; i < n; i++) b.box(w + .3, o.band || 1.3, d + .3, o.win || '#5b6d7c', 0, i * h / n + .6, 0); b.box(w * .5, 2.6, d * .5, '#8f8d88', 0, h, 0); mark(x, z, w, d, r); }
-const beam = (b, A, B, t, col) => { const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = Math.hypot(dx, dy, dz), ry = Math.atan2(dx, dz), rx = -Math.asin(dy / L); const e = new THREE.Euler(rx, ry, 0, 'YXZ'), q = new THREE.Quaternion().setFromEuler(e); const g = G_BOX.clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2), q, new THREE.Vector3(t, t, L))); b.at(0, 0, 0); b.geo(g, col); };
+const beam = (b, A, B, t, col) => { const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = Math.hypot(dx, dy, dz), ry = Math.atan2(dx, dz), rx = -Math.asin(dy / L); const e = new THREE.Euler(rx, ry, 0, 'YXZ'), q = new THREE.Quaternion().setFromEuler(e); const g = G_FULL.clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2), q, new THREE.Vector3(t, t, L))); b.at(0, 0, 0); b.geo(g, col); };
 const BRIDGES = {};
 function bridge(b, id, A, B, o) {
   const a = [wx(A[0]), wz(A[1])], e = [wx(B[0]), wz(B[1])], L = Math.hypot(e[0] - a[0], e[1] - a[1]), ux = (e[0] - a[0]) / L, uz = (e[1] - a[1]) / L, nx = -uz, nz = ux, Y = o.y || 9, W = o.w || 8, P = (s, off, y) => [a[0] + ux * s + nx * off, y, a[1] + uz * s + nz * off], ramp = s => Math.min(Y, 4.6 + Math.min(s, L - s) * .09), N = Math.round(L / (o.span || 22)), st = L / N;
@@ -188,6 +189,15 @@ const TC = ['#ffffff', '#f3e6c4', '#e8d3a4', '#dfe6e2', '#f0d9c8', '#d6dfe6', '#
 function clusterGeo(tall) { const b = new Builder(); for (const s of [1, -1]) { let x = -17.6; while (x < 15) { const w = rr(4.4, 5.8), f = tall ? pick([2, 3, 3, 4, 4, 5, 6]) : rnd() < .25 ? 2 : 1, h = f * 3.3 + (tall ? 0 : .2), d = rr(10, 13), z = s * (d / 2 + .6); if (x + w > 18.4) break; const X = x + w / 2; b.at(X, 0, z, s > 0 ? 0 : Math.PI); if (tall) { b.box(w, h, d, pick(TC)); const k = rnd(), y = h; b.at(X, y, z, s > 0 ? 0 : Math.PI); if (k >= .4) b.box(w * .8, 2.2, d * .35, '#e4e0d6', 0, 0, -d * .2); else gable(b, w, d * .6, .1, 1.3, '#a9aeb0', pick(['#8b4a3a', '#6f8a99', '#7d5146']), 0, 0, .1); } else gable(b, w, d * .9, h, 1.9, pick(['#d9cba6', '#cdbd95', '#c4b79c', '#ded3b8']), pick(['#8a5241', '#7c4a3a', '#94604a']), 0, 0, .5); x += w + .08; } } return b.out(); }
 function kttGeo() { const b = new Builder(); b.at(0, 0, 0); b.box(52, 14.5, 9.5, '#d8c999'); for (let i = 1; i <= 4; i++) b.box(52.4, .3, 11.4, '#bfb494', 0, i * 3.6 - .2, .4); for (let i = 0; i < 3; i++) b.box(4, 16.6, 10.2, '#c9b987', (i - 1) * 18, 0, -.2); b.box(53, .5, 10.5, '#8f8a78', 0, 14.5, 0); return b.out(); }
 function towerGeo(v) { const b = new Builder(); b.at(0, 0, 0); if (v === 0) { b.box(1, 1, 1, '#dcd6c8'); b.box(.5, .05, .5, '#9c9a94', 0, 1, 0); } else if (v === 1) { b.box(1, .97, .62, '#cfd6d8'); b.box(.62, 1, 1, '#c4ccd0'); b.box(.4, .04, .4, '#8f9698', 0, 1, 0); } else { b.box(1, .1, 1.1, '#b9b4a8'); b.box(.9, .9, .8, '#b7c6cf', 0, .1, 0); } return b.out(); }
+/* hình đơn giản cho vật ở xa */
+const farGeo = {
+  tree: () => { const b = new Builder(), o = new THREE.OctahedronGeometry(1, 0); b.at(0, 0, 0); b.geo(o, '#5b7737', 0, 6.4, 0, 0, .4, 0, 4, 4.2, 4); return b.out(); },
+  bamboo: () => { const b = new Builder(), o = new THREE.OctahedronGeometry(1, 0); b.at(0, 0, 0); b.geo(o, '#77934a', 0, 5, 0, 0, .3, 0, 2.7, 5.2, 2.7); return b.out(); },
+  areca: () => { const b = new Builder(), o = new THREE.OctahedronGeometry(1, 0); b.at(0, 0, 0); b.geo(o, '#6d8b3c', 0, 10, 0, 0, 0, 0, 2.8, 1, 2.8); return b.out(); },
+  tube: (f, v) => { const b = new Builder(); b.at(0, 0, 0); b.box(5, f * 3.3, 10, '#ffffff'); b.box(4.4, 2, 4.6, v ? '#9a6a5c' : '#e6e2d8', 0, f * 3.3, -1); return b.out(); },
+  villa: () => { const b = new Builder(); b.at(0, 0, 0); gable(b, 10, 9, 7.6, 3.2, '#e0c078', '#8f5040'); return b.out(); },
+  house: t => { const b = new Builder(); b.at(0, 0, 0); gable(b, 5.2, 8, 2.6, t ? 2.4 : 3.2, t ? '#b0a088' : '#a08a68', t ? '#84503d' : '#96845c', 0, 0, .8); return b.out(); }
+};
 /* ---------- Xe cộ ---------- */
 const wheel = (b, r, x, z) => b.geo(new THREE.CylinderGeometry(r, r, .08, 10), '#2e2b28', x, r, z, 0, 0, Math.PI / 2);
 const rider = (b, y, z, c, hat) => { b.cyl(.25, .8, c, 0, y, z, 6, .18); b.geo(new THREE.SphereGeometry(.19, 6, 5), hat || '#a9774f', 0, y + .95, z); };

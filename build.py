@@ -1,5 +1,6 @@
-"""Ghép src/ và vendor/ thành một file index.html duy nhất. Chạy: python3 build.py"""
+"""Ghép src/ thành index.html + app.js (bản web) và ha-noi-mot-file.html (bản tải về). Chạy: python3 build.py"""
 import base64
+import hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -22,7 +23,29 @@ app = "\n".join((ROOT / "src" / name).read_text("utf-8") for name in SCRIPTS)
 three = (ROOT / "vendor/three.min.js").read_text("utf-8")
 assert "</script" not in app.lower() and "</script" not in three.lower()
 
-html = (ROOT / "src/template.html").read_text("utf-8")
-html = html.replace("/*FONTS*/", fonts).replace("/*THREE*/", three).replace("/*APP*/", app)
-(ROOT / "index.html").write_text(html, "utf-8")
-print(f"index.html: {len(html.encode()) // 1024} KB")
+template = (ROOT / "src/template.html").read_text("utf-8")
+
+# Bản chạy trên web: trang, thư viện 3D, mã và phông chữ nằm riêng
+web_fonts = "".join(
+    f'@font-face{{font-family:"Alegreya Sans";font-weight:{w};font-display:swap;'
+    f'src:url(vendor/fonts/alegreya-sans-{s}-{w}-normal.woff2) format("woff2");unicode-range:{r}}}\n'
+    for w in (400, 700, 800)
+    for s, r in RANGES.items()
+)
+head, tail = template.split("<script>/*THREE*/</script>\n<script>\n")
+runner, rest = tail.split("</script>", 1)
+code = runner.replace("/*APP*/", app)
+stamp = hashlib.sha1(code.encode()).hexdigest()[:8]
+(ROOT / "app.js").write_text(code, "utf-8")
+web = (
+    head.replace("/*FONTS*/", web_fonts)
+    + f'<script src="vendor/three.min.js"></script>\n<script src="app.js?v={stamp}"></script>'
+    + rest
+)
+(ROOT / "index.html").write_text(web, "utf-8")
+
+# Bản một file để tải về xem khi không có mạng
+single = template.replace("/*FONTS*/", fonts).replace("/*THREE*/", three).replace("/*APP*/", app)
+(ROOT / "ha-noi-mot-file.html").write_text(single, "utf-8")
+for name in ("index.html", "app.js", "ha-noi-mot-file.html"):
+    print(name, (ROOT / name).stat().st_size // 1024, "KB")
