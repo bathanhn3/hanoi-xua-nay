@@ -7,6 +7,7 @@ Mô hình 3D Hà Nội chạy ngay trong trình duyệt. Kéo thanh thời gian 
 ## Cách dùng
 
 - **Nút phát:** lịch sử tự trôi qua 22 mốc sự kiện, có ba tốc độ. "Bay theo sự kiện" cho máy quay tự bay tới nơi đang đổi.
+- **Nút ‹ và › cạnh số năm:** lùi hoặc tới từng mốc một; trên bàn phím dùng phím dấu phẩy và dấu chấm. Đang xem bản đồ gốc hay ảnh vệ tinh thì tấm của mốc mới được trải luôn.
 - **Các năm ghi dưới thanh:** bấm để tới đúng năm có bản đồ. Có thể gửi thẳng một năm, ví dụ thêm `?nam=1936` vào cuối địa chỉ.
 - **Bản đồ gốc:** trải chính tấm bản đồ cũ lên mặt đất để đối chiếu.
 - **Bờ sông 1885:** vạch vàng cho thấy nước từng vào tới đâu.
