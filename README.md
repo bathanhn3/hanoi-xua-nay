@@ -10,6 +10,7 @@ Mô hình 3D Hà Nội chạy ngay trong trình duyệt. Kéo thanh thời gian 
 - **Các năm ghi dưới thanh:** bấm để tới đúng năm có bản đồ. Có thể gửi thẳng một năm, ví dụ thêm `?nam=1936` vào cuối địa chỉ.
 - **Bản đồ gốc:** trải chính tấm bản đồ cũ lên mặt đất để đối chiếu.
 - **Bờ sông 1885:** vạch vàng cho thấy nước từng vào tới đâu.
+- **Hình người màu vàng:** kéo thả xuống một con đường để đi bộ từ đúng chỗ đó. Cũng có thể bấm hình người rồi bấm vào đường. Vạch xanh là đường có trong năm đang xem.
 - **Địa điểm, Đi bộ, Ngày phiên chợ, giờ trong ngày.**
 - **Chuột:** kéo để di chuyển, nút phải để xoay, lăn để phóng. **Điện thoại:** một ngón để di chuyển, hai ngón để phóng, xoay và nghiêng.
 
