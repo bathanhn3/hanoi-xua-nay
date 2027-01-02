@@ -22,8 +22,10 @@ def big(w,keep):
     for i in range(1,n):
         if st[i,4]*G*G>2.5e5 and keep(X0+c[i][0]*G,Y1-c[i][1]*G):o[l==i]=1
     return o
-YR={1885:'a1885',1911:'a1911',1925:'a1925',1936:'a1936',1942:'a1942',1968:'ams'}
+YR={1885:'a1885',1902:'a1902',1911:'a1911',1925:'a1925',1936:'a1936',1942:'a1942',1968:'ams'}
 fin={}
+R02=pickle.load(open('r02.pkl','rb'));_A=np.load('T1902.npy');L['a1902']=dict(T=[_A[0,0],_A[0,1],_A[0,2]+469.64,_A[1,0],_A[1,1],_A[1,2]+378.467])
+R02=R02.union(R11.difference(box(-9e3,-9e3,3085,2690)).intersection(unary_union([box(3085,-9e3,9e3,-165),box(-9e3,2660,9e3,9e3)]))).buffer(10).buffer(-10)
 WP,WN=pickle.load(open('wpoly.pkl','rb'));HKI=[Polygon(r) for p,n in zip(WP,WN) if n=='Hồ Hoàn Kiếm' for r in p.interiors];print('dao Ho Guom',[round(p.area) for p in HKI])
 LMX={1911:[('37933050',48),('28912942',38),('184959290',26),('702185155',6)],1885:[('184959290',26),('702185155',6)]};LMM=json.load(open('out/muc.json'))['lm']
 def compose(y):
@@ -31,9 +33,9 @@ def compose(y):
     w=m['w'].copy();red=m['red'].copy();V=m['V'].copy()
     if y==1942:riv=big(w,lambda x,Y:x>1500)|(ras([R25x.intersection(box(-9e3,2255,9e3,9e3)).difference(box(-9e3,2200,1050,2420)).union(Polygon([(3540,-1950),(4300,-2500),(5000,-3050),(6700,-4000),(4700,-4000),(3540,-2950)]))])&~ok)
     elif y==1968:riv=big(w,lambda x,Y:x>1500)|(ras([g for g in polysof(U26.intersection(box(X0,Y0,X1,Y1))) if g.area>1.5e6 and g.centroid.x>0])&~ok)
-    else:riv=ras([{1885:R85,1911:R11,1925:R25x,1936:R36}[y]])
+    else:riv=ras([{1885:R85,1902:R02,1911:R11,1925:R25x,1936:R36}[y]])
     if y!=1925:# ngoài mép thì lấy năm gần nhất
-        f=fin[{1885:1911,1911:1925,1936:1925,1942:1936,1968:1942}[y]];w[~ok]=f['w'][~ok];V[~ok]=f['V'][~ok]
+        f=fin[{1885:1911,1902:1911,1911:1925,1936:1925,1942:1936,1968:1942}[y]];w[~ok]=f['w'][~ok];V[~ok]=f['V'][~ok]
         if y!=1885:red[~ok]=f['red'][~ok]
     if y in(1885,1911):# Hồ Tây, Trúc Bạch: bản này chỉ viền mép nước
         z=b['w'].copy();z[:, int((230-X0)/G):]=0;z[int((Y1-1330)/G):,:]=0;w|=z
@@ -51,7 +53,7 @@ def compose(y):
         if y==1968:w=np.where(tay>0,fillh(w,4500),w).astype(np.uint8)
     red[(w|riv)>0]=0;V[(w|riv)>0]=0
     return dict(w=w,riv=riv.astype(np.uint8),red=red,V=V,ok=ok,dark=m['dark'])
-for y in(1925,1911,1885,1936,1942,1968):fin[y]=compose(y)
+for y in(1925,1911,1902,1885,1936,1942,1968):fin[y]=compose(y)
 # ---------- nhà hôm nay, dùng lại thửa
 B1=pickle.load(open('b1.pkl','rb'));lots=[]
 for r,h,_,_,_,i in B1:
@@ -83,14 +85,21 @@ def roadset(y,f):
         L=l.length
         if L<4:continue
         k=max(2,int(L/8));P=np.array([l.interpolate(t,normalized=True).coords[0] for t in np.linspace(0,1,k)]);W_=at(wt,P[:,0],P[:,1]).mean();D=at(d60,P[:,0],P[:,1]).mean();r=at(red,P[:,0],P[:,1]).mean()
-        named=any(n.startswith(a) for a in ALW) or (y>=1911 and any(n.startswith(a) for a in N11));inq=OLDQ.contains(l.centroid)
+        named=any(n.startswith(a) for a in ALW) or (y>=1902 and any(n.startswith(a) for a in N11));inq=OLDQ.contains(l.centroid)
         x,yy=l.centroid.x,l.centroid.y
         if W_>.25 and not named:continue
         if y==1885:
             if not(named or inq):continue
             if -640<x<700 and -30<yy<1260:continue
         elif not(named or (inq and D>.06) or (D>.17 and r<.36)):continue
-        o.append((3 if c==3 and y>=1911 else 2,(12 if y>=1911 else 7) if c==3 else 6 if y>=1911 else 4.5,l))
+        o.append((3 if c==3 and y>=1902 else 2,(12 if y>=1902 else 7) if c==3 else 6 if y>=1902 else 4.5,l))
+    if y==1902:
+        have={id(t[2]) for t in o}
+        for t in roadset(1911,fin[1911]):
+            l=t[2]
+            if id(l) in have:continue
+            n=max(2,int(l.length/8));P=np.array([l.interpolate(u,normalized=True).coords[0] for u in np.linspace(0,1,n)])
+            if at(wt,P[:,0],P[:,1]).mean()<.25:o.append(t)
     return o
 PX=lambda P:[(round(-460+1.77*(a-225),1),round(1268-1.77*(b-90),1)) for a,b in P]
 CIT=PX([(218,52),(268,70),(275,90),(405,113),(420,95),(490,105),(507,130),(606,150),(625,132),(685,143),(703,166),(812,192),(826,175),(888,183),(850,240),(838,240),(815,338),(838,352),(842,395),(826,432),(800,440),(776,555),(797,575),(801,620),(786,650),(772,658),(748,785),(762,805),(752,838),(702,816),(690,800),(603,778),(588,800),(505,797),(490,772),(388,745),(366,765),(300,765),(268,742),(262,722),(160,700),(150,716),(105,712),(135,680),(152,676),(172,558),(150,545),(147,480),(165,450),(188,443),(207,335),(185,322),(183,268),(203,232),(222,225),(243,112),(232,100)])
@@ -113,7 +122,7 @@ def build(y):
     w=W();g=collections.defaultdict(list)
     for c,wd,l in rs:g[(c,wd)].append(l)
     it=[]
-    if y>=1911:
+    if y>=1902:
         for l in RAIL:
             if BX.intersects(l) and not(l.intersection(UB).length>150):g[(7,4.2)].append(l)
     for (c,wd),ls in g.items():
@@ -152,7 +161,7 @@ def build(y):
     GR={0:field,1:Polygon(),2:Polygon(),3:Polygon(),4:Polygon(),5:VL,6:Polygon(),7:Polygon(),8:Polygon()}
     sand=rv.buffer(45).difference(rv).difference(unary_union([VL,TW.buffer(5)])).intersection(BX);GR[8]=sand;GR[0]=GR[0].difference(sand)
     park=[];TWN=box(-650,-1000,2100,1350);GR[1]=VL.intersection(TWN) if y!=1885 else Polygon();VL=VL.difference(TWN);GR[5]=VL=VL.intersection(BX)
-    if y>=1911:park.append(Polygon([(-560,1010),(-560,1290),(-250,1290),(-180,1110),(-210,960)]))
+    if y>=1902:park.append(Polygon([(-560,1010),(-560,1290),(-250,1290),(-180,1110),(-210,960)]))
     if y>=1936:park.append(Polygon([(1395,-130),(1560,-170),(1530,-290),(1380,-250)]))
     GR[3]=unary_union(park).difference(UB) if park else Polygon();
     if y==1885:GR[1]=Polygon(CIT).buffer(-12);GR[0]=GR[0].difference(Polygon(CIT))
@@ -163,7 +172,7 @@ def build(y):
     WT=((f['w']|f['riv'])>0).astype(np.uint8);RB=[l.buffer(wd/2-.4) for c,wd,l in it];RT=STRtree(RB);H=[];tr=lambda a,b:a+(b-a)*random.random()
     def hgt(a,core):
         if y==1885:return tr(3.2,4.6)+(1.6 if random.random()<.12 else 0)
-        q=random.random();b=[0,1911,1925,1936,1942,1968].index(y)
+        q=random.random();b={1902:.6,1911:1,1925:2,1936:3,1942:4,1968:5}.get(y,0)
         return (tr(3.6,5) if q<.62-.09*b else tr(6.4,8.2) if q<.93-.03*b else tr(9.5,11.5))
     d60=dens(red,40)
     free=np.ones((Hd,Wd),np.uint8);free[WT>0]=0;rr=ras([a for a in RB]);free[rr>0]=0
@@ -232,9 +241,9 @@ def build(y):
             x0,y0,x1,y1=p.bounds;k=int((x1-x0)*(y1-y0)/d)
             if k:X=rng.uniform((x0,y0),(x1,y1),(k,2));cand.extend(X[contains_xy(p,X[:,0],X[:,1])].tolist())
     scat(VL,80);scat(GR[3],110);scat(field,3800)
-    if y>=1911:scat(GR[1],420 if y<1940 else 200)
+    if y>=1902:scat(GR[1],420 if y<1940 else 200)
     if y==1885:scat(vil[0],260);scat(Polygon(CIT).buffer(-20),1500)
-    if y>=1911:
+    if y>=1902:
         for c,wd,l in it:
             if c!=3:continue
             o=wd/2+1.8
@@ -258,5 +267,6 @@ def build(y):
             if p.contains(Point(pt_)):area[n_]=round(p.area/1e4,1)
     json.dump(dict(bb=BB,g=[int(gx),int(gy)],y=y,o=idx,ho=[],s=area,**({'cit':CIT,'gate':GATE} if y==1885 else {}),T=[float(v) for v in L[YR[y]]['T']]),open(D+'/muc.json','w'),ensure_ascii=False,separators=(',',':'))
     print(y,'duong',len(it),round(sum(l.length for _,_,l in it)/1000),'km | nha thua',n1,'nha ban do',n2-n1,'nha lang',len(H)-n2,'| cay',len(C),'|',round(tot/1e6,2),'MB',area,'nuoc ha',round(UB.area/1e4),flush=True)
-shutil.rmtree(OUT,ignore_errors=True)
-for y in ([int(a) for a in sys.argv[1:]] or YR):build(y)
+if __name__=='__main__':
+    shutil.rmtree(OUT,ignore_errors=True)
+    for y in ([int(a) for a in sys.argv[1:]] or YR):build(y)

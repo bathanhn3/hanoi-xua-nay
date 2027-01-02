@@ -3,12 +3,19 @@ const load = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u
 class Rd { constructor(b) { this.b = b; this.i = 0; } u() { let v = 0, s = 1, c; do { c = this.b[this.i++]; v += (c & 127) * s; s *= 128; } while (c > 127); return v; } z() { const v = this.u(); return v & 1 ? -(v + 1) / 2 : v / 2; } }
 const hash = (a, b) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return (h ^ h >>> 16) >>> 0; };
 
-function houses(b, ix, iy, bb, era) {
+/* năm xuất hiện của từng nhà theo ảnh vệ tinh; nhà cũ ở khu đã có từ trước thì mới cao lên sau này (ước đoán) */
+let VT = null, VTP = null; const TOA = [[-5800, -1350, 260, 111], [-2855, 251, 130, 114], [1008, -2068, 110, 104], [675, -520, 90, 98]];
+function born(vt, x, y, H, k, s) { const i = Math.min(vt.w - 1, Math.max(0, Math.floor((x - vt.bb[0]) / 30))), j = Math.min(vt.h - 1, Math.max(0, vt.h - 1 - Math.floor((y - vt.bb[1]) / 30))), q = VT[j * vt.w + i], f = (s * 7919 & 65535) / 65536, g = (s * 104729 & 65535) / 65536; let b = q & 127, r = 0, lo = 255; if (b <= 87) b = 0; else { b -= f * 3; if (q & 128) b = 70 + f * (b - 70); }
+  for (const t of TOA) if (H > 40 && Math.hypot(x - t[0], y - t[1]) < t[2]) return [0, t[3], Math.round(255 * 4 / H), 0];
+  if (H > 24) { const t = H > 80 ? 105 + g * 18 : H > 45 ? 101 + g * 21 : 96 + g * 24; if (b < t) { r = t; lo = Math.round(255 * 4.5 / H); } } else if (H > 7.4 && b < 92 && k !== 1 && k !== 6 && k !== 3) { r = 89 + Math.pow(g, .8) * 23; lo = Math.round(255 * Math.min(1, (3.5 + f * 3.6) / H)); }
+  return [b, r, lo, 0]; }
+function houses(b, ix, iy, bb, era, vt) {
+  let WB = vt ? new Uint8Array(4 * 4000) : null, CB = vt ? new Uint8Array(4 * 8000) : null, bo = null;
   const r = new Rd(b), N = r.u(), ox = (bb[0] + ix * 1000) * 4, oy = (bb[1] + iy * 1000) * 4;
   let W = new Int16Array(4 * 4000), WH = new Uint16Array(4 * 4000), nw = 0, V = new Int16Array(4 * 8000), C = new Uint8Array(4 * 8000), nv = 0, I = new Uint32Array(3 * 8000), ni = 0, top = 0;
   const grow = (a, n) => { if (n <= a.length) return a; const o = new a.constructor(Math.max(n, a.length * 2)); o.set(a); return o; };
-  const wall = (ax, az, bx, bz, lo, hi, s, k) => { W = grow(W, nw * 4 + 4); WH = grow(WH, nw * 4 + 4); W.set([ax, az, bx, bz], nw * 4); WH.set([lo, hi, s, k], nw * 4); nw++; };
-  const vert = (x, h, z, s, k, a) => { V = grow(V, nv * 4 + 4); C = grow(C, nv * 4 + 4); V.set([x, h, z, 0], nv * 4); C.set([s & 255, s >> 8 & 255, k, a], nv * 4); return nv++; };
+  const wall = (ax, az, bx, bz, lo, hi, s, k) => { W = grow(W, nw * 4 + 4); WH = grow(WH, nw * 4 + 4); W.set([ax, az, bx, bz], nw * 4); WH.set([lo, hi, s, k], nw * 4); if (vt) { WB = grow(WB, nw * 4 + 4); WB.set(bo, nw * 4); } nw++; };
+  const vert = (x, h, z, s, k, a) => { V = grow(V, nv * 4 + 4); C = grow(C, nv * 4 + 4); V.set([x, h, z, 0], nv * 4); C.set([s & 255, s >> 8 & 255, k, a], nv * 4); if (vt) { CB = grow(CB, nv * 4 + 4); CB.set(bo, nv * 4); } return nv++; };
   const face = (a, b, c) => { I = grow(I, ni + 3); const q = (V[b * 4] - V[a * 4]) * (V[c * 4 + 2] - V[a * 4 + 2]) - (V[c * 4] - V[a * 4]) * (V[b * 4 + 2] - V[a * 4 + 2]); I[ni++] = a; if (q > 0) { I[ni++] = c; I[ni++] = b; } else { I[ni++] = b; I[ni++] = c; } };
   const marks = [], step = Math.max(1, N / 20);
   for (let q = 0, next = step; q < N; q++) {
@@ -17,6 +24,7 @@ function houses(b, ix, iy, bb, era) {
     for (let g = 0; g <= holes; g++) { const n = r.u(), P = []; for (let i = 0; i < n; i++) { x += r.z(); y += r.z(); P.push([x - ox, oy - y]); } R.push(P); n0 += n; }
     const O = R[0], n = O.length; for (let i = 0; i < n; i++) { const a = O[i], c = O[(i + 1) % n]; A += a[0] * c[1] - c[0] * a[1]; cx += a[0]; cz += a[1]; } A = Math.abs(A) / 32; cx /= n; cz /= n;
     const s = hash(Math.round(cx) + ox, Math.round(cz) - oy) & 65535, size = Math.min(255, Math.sqrt(A) * 4 | 0), wx = (cx + ox) / 4, wy = (oy - cz) / 4, old = wx > 850 && wx < 1650 && wy > 150 && wy < 1000, H = h / 5;
+    if (vt) bo = born(vt, wx, wy, H, k, s);
     const kind = k | (size << 3) * 0; for (const P of R) for (let i = 0; i < P.length; i++) { const a = P[i], c = P[(i + 1) % P.length]; wall(a[0], a[1], c[0], c[1], lo, h, s, k | Math.min(63, H / 3 | 0) << 3 | (A > 350 ? 512 : 0) | (old ? 1024 : 0)); }
     const m = r.u(), T = []; for (let i = 0; i < m * 3; i++) { let v = r.b[r.i++]; if (v === 255) v = r.u(); T.push(v); }
     const pitched = n === 4 && !holes && H < 17 && A > 24 && (k === 6 || (A < (era ? 700 : 420) && (s % 100) < (era ? 97 : old ? 46 : 13)));
@@ -35,7 +43,7 @@ function houses(b, ix, iy, bb, era) {
     }
     if (q + 1 >= next || q === N - 1) { marks.push([nw, ni]); next += step; }
   }
-  return { W: W.slice(0, nw * 4), WH: WH.slice(0, nw * 4), V: V.slice(0, nv * 4), C: C.slice(0, nv * 4), I: I.slice(0, ni), marks, top, n: N };
+  return { WB: vt ? WB.slice(0, nw * 4) : null, CB: vt ? CB.slice(0, nv * 4) : null, W: W.slice(0, nw * 4), WH: WH.slice(0, nw * 4), V: V.slice(0, nv * 4), C: C.slice(0, nv * 4), I: I.slice(0, ni), marks, top, n: N };
 }
 function mesh(r) { const n = r.u(), P = new Float32Array(n * 3); let x = 0, y = 0; for (let i = 0; i < n; i++) { x += r.z(); y += r.z(); P[i * 3] = x / 4; P[i * 3 + 2] = -y / 4; } const m = r.u(), I = new Uint32Array(m); let q = 0; for (let i = 0; i < m; i++) { q += r.z(); I[i] = q; } return { P, I }; }
 function land(b) {
@@ -61,4 +69,4 @@ function roads(b) {
 }
 function trees(b) { const r = new Rd(b), n = r.u(), o = []; for (let i = 0; i < n; i++) { const ix = r.u(), iy = r.u(), m = r.u(), T = new Int16Array(m * 4); let x = 0, y = 0; for (let j = 0; j < m; j++) { x += r.z(); y += r.z(); T[j * 4] = x; T[j * 4 + 1] = -y; T[j * 4 + 2] = hash(x + ix * 2000, y + iy * 2000) & 32767; } for (let j = m - 1; j > 0; j--) { const k = hash(j, ix * 31 + iy) % (j + 1); for (let c = 0; c < 3; c++) { const t = T[j * 4 + c]; T[j * 4 + c] = T[k * 4 + c]; T[k * 4 + c] = t; } } o.push({ ix, iy, T }); } return o; }
 const bufs = (o, s = new Set()) => { if (ArrayBuffer.isView(o)) s.add(o.buffer); else if (o && typeof o === 'object') Object.values(o).forEach(v => bufs(v, s)); return s; };
-onmessage = async e => { const m = e.data; try { const b = await load(m.url), r = m.t === 'n' ? houses(b, m.ix, m.iy, m.bb, m.era) : m.t === 'dat' ? land(b) : m.t === 'duong' ? roads(b) : m.t === 'cay' ? trees(b) : b; postMessage({ id: m.id, r }, [...bufs(r)]); } catch (x) { postMessage({ id: m.id, err: String(x) }); } };
+onmessage = async e => { const m = e.data; try { if (m.vt) VT = await (VTP = VTP || load(m.vt.u)); const b = await load(m.url), r = m.t === 'n' ? houses(b, m.ix, m.iy, m.bb, m.era, m.vt) : m.t === 'dat' ? land(b) : m.t === 'duong' ? roads(b) : m.t === 'cay' ? trees(b) : b; postMessage({ id: m.id, r }, [...bufs(r)]); } catch (x) { postMessage({ id: m.id, err: String(x) }); } };
