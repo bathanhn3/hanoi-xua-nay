@@ -6,7 +6,7 @@ Mô hình 3D Hà Nội chạy ngay trong trình duyệt. Kéo thanh thời gian 
 
 ## Cách dùng
 
-- **Nút phát:** lịch sử tự trôi qua 21 mốc sự kiện, có ba tốc độ. "Bay theo sự kiện" cho máy quay tự bay tới nơi đang đổi.
+- **Nút phát:** lịch sử tự trôi qua 22 mốc sự kiện, có ba tốc độ. "Bay theo sự kiện" cho máy quay tự bay tới nơi đang đổi.
 - **Các năm ghi dưới thanh:** bấm để tới đúng năm có bản đồ. Có thể gửi thẳng một năm, ví dụ thêm `?nam=1936` vào cuối địa chỉ.
 - **Bản đồ gốc:** trải chính tấm bản đồ cũ lên mặt đất để đối chiếu.
 - **Bờ sông 1885:** vạch vàng cho thấy nước từng vào tới đâu.
@@ -18,8 +18,10 @@ Mô hình 3D Hà Nội chạy ngay trong trình duyệt. Kéo thanh thời gian 
 
 Chấm màu dưới số năm cho biết độ chính xác của giai đoạn đang xem.
 
-- **Theo bản đồ (xanh lá):** hồ, sông, bãi, khu phố, đường lớn, tường và hào thành ở các năm 1885, 1890, 1894, 1902, 1911, 1922, 1925, 1936, 1942, 1952, 1968, 2026. Mỗi tấm được nắn về toạ độ thật theo mạng phố còn đến nay, sai số trung bình khoảng 4 đến 7 m, bản 1952 khoảng 10 m; riêng bản 1885 và 1890 (vàng chanh) có thể lệch vài chục mét.
+- **Theo bản đồ (xanh lá):** hồ, sông, bãi, khu phố, đường lớn, tường và hào thành ở các năm 1885, 1890, 1894, 1902, 1911, 1922, 1925, 1929, 1936, 1942, 1952, 1968, 1984, 2026. Mỗi tấm được nắn về toạ độ thật theo mạng phố còn đến nay, sai số trung bình khoảng 4 đến 7 m, bản 1952 khoảng 10 m; riêng bản 1885 và 1890 (vàng chanh) có thể lệch vài chục mét, bản 1984 tỷ lệ 1:50.000 (vàng chanh) khoảng 12 m.
+- **Đính chính:** mốc từng ghi là 1936 thật ra dựng theo bản in tháng 11/1929 (tên tệp trên Wikimedia ghi nhầm), nay đã chuyển về 1929; mốc 1936 dựng lại theo bản in tháng 9/1936.
 - **Theo bản vẽ ước chừng (cam):** năm 1873, bản đồ Phạm Đình Bách. Đã kéo nắn theo các mốc còn đến nay, nhưng trung tâm vẫn lệch khoảng 20 đến 130 m, ngoài rìa 150 đến 370 m.
+- **Năm 1972 (cam):** chỉ lòng sông lấy từ ảnh vệ tinh Landsat 1 ngày 6/10/1972, mịn 60 m, chỗ mây che là ước đoán; phố và nhà giữ theo bản đồ 1968.
 - **Năm 1975 (cam):** chỉ lòng sông lấy từ ảnh vệ tinh Landsat 2 ngày 7/8/1975, mùa nước lớn, mịn 60 m; phố và nhà giữ theo bản đồ 1968.
 - **Theo ảnh vệ tinh (vàng chanh):** từ 1987 đến 2026, vùng xây dựng và mặt nước lấy từ ảnh Landsat gom ba năm một, mịn 30 m. Các năm lẻ từ 1989 đến 2022 tách ra nhờ ảnh từng năm của Google Earth Timelapse; thử trên các điểm đã biết thì đúng khoảng 8 đến 9 phần 10. Ảnh Timelapse các năm 1984 đến 1988 ở Hà Nội là cùng một tấm lặp lại, nên không dựng 1984, 1985, 1986. Năm xuất hiện của từng ngôi nhà suy ra từ đó; năm chính xác của từng căn và chiều cao cũ là ước đoán. Nhà đã bị phá trước 2026 không có.
 - **Giữa hai năm có bản đồ (xám):** chuyển dần từ tấm trước sang tấm sau, chỉ là minh hoạ. Các công trình lớn hiện ra hoặc mất đi theo năm ghi trong tư liệu.
@@ -47,6 +49,7 @@ Trang chính phải xem qua web vì dữ liệu tải dần.
 - Bản đồ gốc (phạm vi công cộng, qua Wikimedia Commons): bản đồ Hà Nội 1873 của Phạm Đình Bách; Plan de la ville de Hanoï các năm 1885, 1890, 1894, 1902, 1911, 1922, 1925, 1936, 1942, Thư viện Quốc gia Pháp; Ha Noi loạt L909 tỷ lệ 1:12.500 năm 1968, quân đội Mỹ.
 - Plan de la Ville de Hanoi, 1952, Service Cartographique des F.T.E.O. Ảnh quét: Geographicus Rare Antique Maps (geographicus.com).
 - Ảnh từng năm trong `d/ve-tinh/`: Google Earth Timelapse (Google, Landsat, Copernicus), CC BY 4.0, đã cắt và thu nhỏ. Contains modified Copernicus Sentinel data 2015 đến 2022.
-- Ảnh vệ tinh Landsat 2, 5, 7, 8, 9 (USGS, phạm vi công cộng), lấy qua Microsoft Planetary Computer.
+- Hà Nội 1:50.000, tờ 6151 II, series L7014, Defense Mapping Agency, biên vẽ 1984 (qua Wikimedia Commons).
+- Ảnh vệ tinh Landsat 1, 2, 5, 7, 8, 9 (USGS, phạm vi công cộng), lấy qua Microsoft Planetary Computer.
 - Dữ liệu 2026 và thửa nhà dùng lại cho các năm cũ dẫn xuất từ © những người đóng góp OpenStreetMap, giấy phép [ODbL](https://opendatacommons.org/licenses/odbl/), cùng Google Open Buildings (CC BY 4.0) và Microsoft Building Footprints (ODbL), lấy qua các kho [hanoi-traffic-model](https://github.com/mrdo19111911/hanoi-traffic-model), [Hanoi-LOD1-Buildings](https://github.com/hungv76/Hanoi-LOD1-Buildings) và [geojson-hanoi-data](https://github.com/IchigoMazone/geojson-hanoi-data).
 - [three.js](https://threejs.org), giấy phép MIT (`vendor/three.LICENSE`). Phông chữ Alegreya Sans, giấy phép OFL (`vendor/fonts/LICENSE`).
