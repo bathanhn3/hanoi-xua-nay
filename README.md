@@ -1,12 +1,12 @@
-# Hà Nội xưa và nay, 1885 đến 2026
+# Hà Nội xưa và nay, 1873 đến 2026
 
-Mô hình 3D Hà Nội chạy ngay trong trình duyệt. Kéo thanh thời gian hoặc bấm nút phát để xem sông, hồ, đường phố và nhà cửa đổi dần từ 1885 đến 2026.
+Mô hình 3D Hà Nội chạy ngay trong trình duyệt. Kéo thanh thời gian hoặc bấm nút phát để xem sông, hồ, đường phố và nhà cửa đổi dần từ 1873 đến 2026.
 
 **Xem trực tiếp: https://bathanhn3.github.io/hanoi-xua-nay/**
 
 ## Cách dùng
 
-- **Nút phát:** lịch sử tự trôi qua 18 mốc sự kiện, có ba tốc độ. "Bay theo sự kiện" cho máy quay tự bay tới nơi đang đổi.
+- **Nút phát:** lịch sử tự trôi qua 20 mốc sự kiện, có ba tốc độ. "Bay theo sự kiện" cho máy quay tự bay tới nơi đang đổi.
 - **Các năm ghi dưới thanh:** bấm để tới đúng năm có bản đồ. Có thể gửi thẳng một năm, ví dụ thêm `?nam=1936` vào cuối địa chỉ.
 - **Bản đồ gốc:** trải chính tấm bản đồ cũ lên mặt đất để đối chiếu.
 - **Bờ sông 1885:** vạch vàng cho thấy nước từng vào tới đâu.
@@ -17,12 +17,13 @@ Mô hình 3D Hà Nội chạy ngay trong trình duyệt. Kéo thanh thời gian 
 
 Chấm màu dưới số năm cho biết độ chính xác của giai đoạn đang xem.
 
-- **Theo bản đồ (xanh lá):** hồ, sông, bãi, khu phố, đường lớn, tường và hào thành ở các năm 1885, 1902, 1911, 1925, 1936, 1942, 1968, 2026. Mỗi tấm được nắn về toạ độ thật theo mạng phố còn đến nay, sai số trung bình khoảng 4 đến 7 m; riêng bản 1885 chỗ xa có thể lệch vài chục mét.
+- **Theo bản đồ (xanh lá):** hồ, sông, bãi, khu phố, đường lớn, tường và hào thành ở các năm 1885, 1890, 1902, 1911, 1922, 1925, 1936, 1942, 1968, 2026. Mỗi tấm được nắn về toạ độ thật theo mạng phố còn đến nay, sai số trung bình khoảng 4 đến 7 m; riêng bản 1885 và 1890 (vàng chanh) có thể lệch vài chục mét.
+- **Theo bản vẽ ước chừng (cam):** năm 1873, bản đồ Phạm Đình Bách. Đã kéo nắn theo các mốc còn đến nay, nhưng trung tâm vẫn lệch khoảng 20 đến 130 m, ngoài rìa 150 đến 370 m.
 - **Theo ảnh vệ tinh (vàng chanh):** từ 1987 đến 2026, vùng xây dựng và mặt nước lấy từ ảnh Landsat gom ba năm một, mịn 30 m. Năm xuất hiện của từng ngôi nhà suy ra từ đó; năm chính xác của từng căn và chiều cao cũ là ước đoán. Nhà đã bị phá trước 2026 không có.
 - **Giữa hai năm có bản đồ (xám):** chuyển dần từ tấm trước sang tấm sau, chỉ là minh hoạ. Các công trình lớn hiện ra hoặc mất đi theo năm ghi trong tư liệu.
 - **Phỏng đoán:** chiều cao nhà, mái, màu, cây, ranh từng nhà trong khu phố dày, nhà trong làng, người, xe, thuyền, và phần nằm ngoài mép mỗi tấm bản đồ.
 
-Thời trước 1885 không có bản đồ đo đạc đủ chính xác, nên nằm ở trang riêng: [bản phác từ năm 1685](https://bathanhn3.github.io/hanoi-xua-nay/tu-1685/).
+Thời trước 1873 không có bản đồ đủ mốc để kéo về toạ độ thật, nên nằm ở trang riêng: [bản phác từ năm 1685](https://bathanhn3.github.io/hanoi-xua-nay/tu-1685/).
 
 ## Trong kho có gì
 
@@ -41,7 +42,7 @@ Trang chính phải xem qua web vì dữ liệu tải dần.
 
 ## Nguồn và giấy phép
 
-- Bản đồ gốc (phạm vi công cộng, qua Wikimedia Commons): Plan de la ville de Hanoï các năm 1885, 1902, 1911, 1925, 1936, 1942, Thư viện Quốc gia Pháp; Ha Noi loạt L909 tỷ lệ 1:12.500 năm 1968, quân đội Mỹ.
+- Bản đồ gốc (phạm vi công cộng, qua Wikimedia Commons): bản đồ Hà Nội 1873 của Phạm Đình Bách; Plan de la ville de Hanoï các năm 1885, 1890, 1902, 1911, 1922, 1925, 1936, 1942, Thư viện Quốc gia Pháp; Ha Noi loạt L909 tỷ lệ 1:12.500 năm 1968, quân đội Mỹ.
 - Ảnh vệ tinh Landsat 5, 7, 8, 9 (USGS, phạm vi công cộng), lấy qua Microsoft Planetary Computer.
 - Dữ liệu 2026 và thửa nhà dùng lại cho các năm cũ dẫn xuất từ © những người đóng góp OpenStreetMap, giấy phép [ODbL](https://opendatacommons.org/licenses/odbl/), cùng Google Open Buildings (CC BY 4.0) và Microsoft Building Footprints (ODbL), lấy qua các kho [hanoi-traffic-model](https://github.com/mrdo19111911/hanoi-traffic-model), [Hanoi-LOD1-Buildings](https://github.com/hungv76/Hanoi-LOD1-Buildings) và [geojson-hanoi-data](https://github.com/IchigoMazone/geojson-hanoi-data).
 - [three.js](https://threejs.org), giấy phép MIT (`vendor/three.LICENSE`). Phông chữ Alegreya Sans, giấy phép OFL (`vendor/fonts/LICENSE`).
