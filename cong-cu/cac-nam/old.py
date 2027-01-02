@@ -22,13 +22,13 @@ def big(w,keep):
     for i in range(1,n):
         if st[i,4]*G*G>2.5e5 and keep(X0+c[i][0]*G,Y1-c[i][1]*G):o[l==i]=1
     return o
-YR={1873:'a1873',1885:'a1885',1890:'a1890',1902:'a1902',1911:'a1911',1922:'a1922',1925:'a1925',1936:'a1936',1942:'a1942',1968:'ams'}
+YR={1873:'a1873',1885:'a1885',1890:'a1890',1894:'a1894',1902:'a1902',1911:'a1911',1922:'a1922',1925:'a1925',1936:'a1936',1942:'a1942',1952:'a1952',1968:'ams',1975:'ams'}
 fin={}
-T90=np.load('T1890.npy')*3840/3000;T22=np.load('T1922.npy')*3840/3300;L['a1890']=dict(T=T90.ravel().tolist());L['a1922']=dict(T=T22.ravel().tolist());L['a1873']=dict(T=None)
+T90=np.load('T1890.npy')*3840/3000;T22=np.load('T1922.npy')*3840/3300;L['a1890']=dict(T=T90.ravel().tolist());L['a1922']=dict(T=T22.ravel().tolist());L['a1873']=dict(T=None);L['a1894']=dict(T=(np.load('T1894.npy')*3840/2600).ravel().tolist());T75=[0.06672659227934831, 0, 450.6666666666667, 0, -0.06678437412606386, 475.99293755243616];L['a1952']=dict(T=np.load('T1952.npy').ravel().tolist())
 _E=lambda a,b:R25x.intersection(box(a,-9e3,9e3,b))
 HU=lambda *g:unary_union(g).convex_hull
 R90=pickle.load(open('r90.pkl','rb')).union(N85.intersection(box(-9e3,4450,9e3,9e3))).union(HU(N85.intersection(box(-9e3,4440,9e3,4460)),LineString([(700,3500),(1300,3500)]))).union(HU(LineString([(2850,-2480),(3250,-2250)]),R25x.intersection(box(4200,-3500,4800,-3000)))).union(R25x.intersection(box(4200,-9e3,9e3,-2900))).buffer(15).buffer(-15)
-R73=pickle.load(open('r73.pkl','rb')).union(HU(LineString([(3600,-2700),(3750,-2050)]),R25x.intersection(box(4400,-3700,5000,-3000)))).union(R25x.intersection(box(4400,-9e3,9e3,-2900))).buffer(15).buffer(-15)
+R94=pickle.load(open('r94.pkl','rb')).union(R90.difference(box(-1040,-2560,2670,1700))).buffer(25).buffer(-25);R73=pickle.load(open('r73.pkl','rb')).union(HU(LineString([(3600,-2700),(3750,-2050)]),R25x.intersection(box(4400,-3700,5000,-3000)))).union(R25x.intersection(box(4400,-9e3,9e3,-2900))).buffer(15).buffer(-15)
 R22=R25x
 R02=pickle.load(open('r02.pkl','rb'));_A=np.load('T1902.npy');L['a1902']=dict(T=[_A[0,0],_A[0,1],_A[0,2]+469.64,_A[1,0],_A[1,1],_A[1,2]+378.467])
 R02=R02.union(R11.difference(box(-9e3,-9e3,3085,2690)).intersection(unary_union([box(3085,-9e3,9e3,-165),box(-9e3,2660,9e3,9e3)]))).buffer(10).buffer(-10)
@@ -38,32 +38,37 @@ def compose(y):
     k=YR[y];m=M[k];ok=m['ok'].astype(bool);b=M['a1925']
     w=m['w'].copy();red=m['red'].copy();V=m['V'].copy()
     if y==1942:riv=big(w,lambda x,Y:x>1500)|(ras([R25x.intersection(box(-9e3,2255,9e3,9e3)).difference(box(-9e3,2200,1050,2420)).union(Polygon([(3540,-1950),(4300,-2500),(5000,-3050),(6700,-4000),(4700,-4000),(3540,-2950)]))])&~ok)
+    elif y==1952:riv=((m['r']>0)|((fin[1942]['riv']>0)&~ok)).astype(np.uint8);riv=smooth(cv2.morphologyEx(cv2.morphologyEx(riv,cv2.MORPH_CLOSE,K(61)),cv2.MORPH_OPEN,K(25)),6)
     elif y==1968:riv=big(w,lambda x,Y:x>1500)|(ras([g for g in polysof(U26.intersection(box(X0,Y0,X1,Y1))) if g.area>1.5e6 and g.centroid.x>0])&~ok)
     elif y==1922:
         riv=((m['r']>0)|((ras([R25x])>0)&~ok)).astype(np.uint8);riv=smooth(cv2.morphologyEx(cv2.morphologyEx(riv,cv2.MORPH_CLOSE,K(41)),cv2.MORPH_OPEN,K(25)),6)
     elif y==1873:riv=((ras([R73])>0)|(m['r']>0)).astype(np.uint8)
-    else:riv=ras([{1873:R73,1885:R85,1890:R90,1902:R02,1911:R11,1925:R25x,1936:R36}[y]])
+    else:riv=ras([{1873:R73,1885:R85,1890:R90,1894:R94,1902:R02,1911:R11,1925:R25x,1936:R36}[y]])
     if y!=1925:# ngoài mép thì lấy năm gần nhất
-        f=fin[{1873:1885,1890:1885,1922:1925,1885:1911,1902:1911,1911:1925,1936:1925,1942:1936,1968:1942}[y]];w[~ok]=f['w'][~ok];V[~ok]=f['V'][~ok]
+        f=fin[{1873:1885,1890:1885,1894:1890,1952:1942,1922:1925,1885:1911,1902:1911,1911:1925,1936:1925,1942:1936,1968:1942}[y]];w[~ok]=f['w'][~ok];V[~ok]=f['V'][~ok]
         if y>1895:red[~ok]=f['red'][~ok]
     if y in(1885,1911):# Hồ Tây, Trúc Bạch: bản này chỉ viền mép nước
         z=b['w'].copy();z[:, int((230-X0)/G):]=0;z[int((Y1-1330)/G):,:]=0;w|=z
     if y==1885:w|=ras([mk.HK85])
     if y==1890:z=ras([box(-3300,1700,-420,4700)]);w|=cv2.morphologyEx(w&z,cv2.MORPH_CLOSE,K(151))&z&ras([LineString([(-2450,1850),(-760,3250)]).buffer(230).union(Polygon([(-2700,1500),(-2700,2000),(-2200,2000),(-2200,1500)]))])
     if y==1911:w|=ras([Polygon([(-400+2.7837*a,1400-2.7837*c) for a,c in [(556,457),(572,450),(620,452),(636,465),(638,500),(642,530),(640,570),(633,610),(622,640),(607,650),(592,640),(583,610),(577,570),(572,530),(563,500),(558,480)]])])
+    if y==1894:w|=M['a1902']['w']&ras([box(-1900,-520,-1000,330)])
     w=cv2.morphologyEx(w,cv2.MORPH_CLOSE,K(7))
     hk=ras([box(1120,-480,1450,210)]);w=np.where(hk>0,fillh(w,6000),w).astype(np.uint8)
     w=np.where((cv2.dilate(red|V,K(5))==0),fillh(w,2500),w).astype(np.uint8)
     riv=cv2.morphologyEx(riv.astype(np.uint8),cv2.MORPH_CLOSE,K(21)) if y in(1942,1968) else riv
     w=np.where(riv>0,0,w).astype(np.uint8);w=drop(w,350)
-    if y==1968:red=cv2.morphologyEx(red,cv2.MORPH_OPEN,K(3))
+    if y>=1968:red=cv2.morphologyEx(red,cv2.MORPH_OPEN,K(3))
     tay=ras([box(-4000,1420,210,2900)]) if y>=1936 else None
     if tay is not None:
         z=(b['w']&tay);n,l,st,_=cv2.connectedComponentsWithStats(z,connectivity=4);z=(l==1+np.argmax(st[1:,4])).astype(np.uint8);z=cv2.erode(fillh(z,9000),K(25));w|=z
-        if y==1968:w=np.where(tay>0,fillh(w,4500),w).astype(np.uint8)
+        if y>=1968:w=np.where(tay>0,fillh(w,4500),w).astype(np.uint8)
     red[(w|riv)>0]=0;V[(w|riv)>0]=0
     return dict(w=w,riv=riv.astype(np.uint8),red=red,V=V,ok=ok,dark=m['dark'])
-for y in(1925,1922,1911,1902,1885,1890,1873,1936,1942,1968):fin[y]=compose(y)
+for y in(1925,1922,1911,1902,1885,1890,1873,1894,1936,1942,1952,1968):fin[y]=compose(y)
+# 1975: sông theo ảnh vệ tinh, mọi thứ khác như 1968
+_f=fin[1968];_m=M['a1975'];_r=smooth(cv2.morphologyEx(((_m['r']>0)|((_f['riv']>0)&(_m['ok']==0))).astype(np.uint8),cv2.MORPH_CLOSE,K(41)),8)
+fin[1975]=dict(w=np.where(_r>0,0,_f['w']).astype(np.uint8),riv=_r,red=np.where(_r>0,0,_f['red']).astype(np.uint8),V=np.where(_r>0,0,_f['V']).astype(np.uint8),ok=_f['ok'],dark=_f['dark'])
 # ---------- nhà hôm nay, dùng lại thửa
 B1=pickle.load(open('b1.pkl','rb'));lots=[]
 for r,h,_,_,_,i in B1:
@@ -163,7 +168,7 @@ def build(y):
     for k,r in rings:
         big_.u(k);big_.u(len(r));x=yy=0
         for a,b in r:a,b=round(a*4),round(b*4);big_.z(a-x);big_.z(b-yy);x,yy=a,b
-    town=(dens(red,55)>(.1 if y!=1968 else .07)).astype(np.uint8) if y>1895 else (dens(((f['dark']|red)>0),35)>.16).astype(np.uint8)
+    town=(dens(red,55)>(.1 if y<1968 else .07)).astype(np.uint8) if y>1895 else (dens(((f['dark']|red)>0),35)>.16).astype(np.uint8)
     if y<1895:town&=ras([Polygon([(560,1700),(150,1750),(300,1350),(700,1150),(640,560),(480,-60),(-700,40),(-700,-330),(300,-330),(900,-520),(1500,-760),(1900,-420),(1900,150),(1500,900)]),*([box(700,-1050,2260,200)] if y==1890 else [box(-700,-1100,1500,300)] if y==1873 else [])])
     VL=unary_union(vec(f['V'],2500,3,5000)).difference(UB).buffer(0) if f['V'].any() else Polygon()
     TW=unary_union(vec(town,6000,6,8000)).buffer(0)
@@ -182,7 +187,7 @@ def build(y):
     WT=((f['w']|f['riv'])>0).astype(np.uint8);RB=[l.buffer(wd/2-.4) for c,wd,l in it];RT=STRtree(RB);H=[];tr=lambda a,b:a+(b-a)*random.random()
     def hgt(a,core):
         if y<1895:return tr(3.2,4.6)+(1.6 if random.random()<.12 else 0)
-        q=random.random();b={1902:.6,1911:1,1922:1.7,1925:2,1936:3,1942:4,1968:5}.get(y,0)
+        q=random.random();b={1902:.6,1911:1,1922:1.7,1925:2,1936:3,1942:4,1952:4.3,1968:5,1975:5}.get(y,0)
         return (tr(3.6,5) if q<.62-.09*b else tr(6.4,8.2) if q<.93-.03*b else tr(9.5,11.5))
     d60=dens(red,40)
     free=np.ones((Hd,Wd),np.uint8);free[WT>0]=0;rr=ras([a for a in RB]);free[rr>0]=0
@@ -195,7 +200,7 @@ def build(y):
         H.append((g,h,0,k));return True
     if y<1895:zone=town
     else:
-        t=.5 if y!=1968 else .62;zone=((dens(red,28)>t)).astype(np.uint8);zone=cv2.morphologyEx(zone,cv2.MORPH_CLOSE,K(9))
+        t=.5 if y<1968 else .62;zone=((dens(red,28)>t)).astype(np.uint8);zone=cv2.morphologyEx(zone,cv2.MORPH_CLOSE,K(9))
     near=cv2.dilate(red|(f['dark'] if y<1895 else 0),K(5 if y>1895 else 9))
     keep=(at(zone,LC[:,0],LC[:,1])>0)&(at(near,LC[:,0],LC[:,1])>0)&(at(free,LC[:,0],LC[:,1])>0);us=[lots[i] for i in np.flatnonzero(keep)]
     cov=ras([g.buffer(1.5) for g in us]) if us else np.zeros((Hd,Wd),np.uint8)
@@ -207,12 +212,12 @@ def build(y):
     n1=len(H)
     # nhà đỏ rời, lấy đúng hình trên bản đồ
     src=red if y>1895 else ((f['dark']|red)&(1-ras([Polygon(CIT).buffer(20).difference(Polygon(CIT).buffer(-16))])))
-    iso=(src&(1-cov)&free).astype(np.uint8);iso=cv2.morphologyEx(iso,cv2.MORPH_CLOSE,K(3)) if y!=1968 else iso;iso=cv2.morphologyEx(iso,cv2.MORPH_OPEN,K(3) if y>1895 else np.ones((2,2),np.uint8));iso&=free
+    iso=(src&(1-cov)&free).astype(np.uint8);iso=cv2.morphologyEx(iso,cv2.MORPH_CLOSE,K(3)) if y<1968 else iso;iso=cv2.morphologyEx(iso,cv2.MORPH_OPEN,K(3) if y>1895 else np.ones((2,2),np.uint8));iso&=free
     if y<1895:iso&=1-ras([box(-9e3,2100,9e3,9e3),box(1900 if y!=1890 else 2300,-9e3,9e3,9e3)])
     n,l,st,_=cv2.connectedComponentsWithStats(iso,connectivity=4)
     for i in range(1,n):
         x,yy,ww,hh,a=st[i];A=a*G*G
-        if A<(32 if y!=1968 else 60) or A>9000:continue
+        if A<(32 if y<1968 else 60) or A>9000:continue
         sub=(l[yy:yy+hh,x:x+ww]==i).astype(np.uint8);c,_=cv2.findContours(sub,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);c=max(c,key=len)
         if len(c)<4:continue
         (cx,cy),(rw,rh),an=cv2.minAreaRect(c);RA=(rw+1)*(rh+1)
@@ -224,7 +229,7 @@ def build(y):
             g=rect((cX,cY),((rw+1)*G*.94,(rh+1)*G*.94),-math.radians(an))
         else:
             q=Polygon([(X0+(x+p[0][0]+.5)*G,Y1-(yy+p[0][1]+.5)*G) for p in c]).buffer(1.2,join_style=2).simplify(2.6);q=polysof(q.buffer(0));g=max(q,key=lambda t:t.area) if q else Polygon()
-        h=(tr(4,5.5) if A<160 else tr(6.5,9.5) if A<1500 else tr(7,10)) if y!=1968 else (tr(3.6,6) if A<200 else tr(6.5,13) if A<1500 else tr(6,9));h=tr(3.4,5) if y<1895 else h
+        h=(tr(4,5.5) if A<160 else tr(6.5,9.5) if A<1500 else tr(7,10)) if y<1968 else (tr(3.6,6) if A<200 else tr(6.5,13) if A<1500 else tr(6,9));h=tr(3.4,5) if y<1895 else h
         add(g,h,0)
     n2=len(H)
     # nhà trong làng: vị trí minh hoạ
@@ -276,7 +281,7 @@ def build(y):
     for n_,pt_ in (('Hồ Hoàn Kiếm',(1290,-250)),('Hồ Tây',(-1400,2600)),('Hồ Trúc Bạch',(-250,1750)),('Hồ Bảy Mẫu',(340,-2150)),('Hồ Thiền Quang',(600,-1290))):
         for p in polysof(UB):
             if p.contains(Point(pt_)):area[n_]=round(p.area/1e4,1)
-    json.dump(dict(bb=BB,g=[int(gx),int(gy)],y=y,o=idx,ho=[],s=area,**({'cit':CIT,'gate':GATE} if y<1895 else {}),T=[float(v) for v in L[YR[y]]['T']] if L[YR[y]]['T'] else None,**({'warp':json.load(open('warp73.json'))} if y==1873 else {})),open(D+'/muc.json','w'),ensure_ascii=False,separators=(',',':'))
+    json.dump(dict(bb=BB,g=[int(gx),int(gy)],y=y,o=idx,ho=[],s=area,**({'cit':CIT,'gate':GATE} if y<1895 else {}),T=T75 if y==1975 else [float(v) for v in L[YR[y]]['T']] if L[YR[y]]['T'] else None,**({'warp':json.load(open('warp73.json'))} if y==1873 else {}),**({'img':f'd/{y}/goc.jpg'} if y in(1952,1975) else {})),open(D+'/muc.json','w'),ensure_ascii=False,separators=(',',':'))
     print(y,'duong',len(it),round(sum(l.length for _,_,l in it)/1000),'km | nha thua',n1,'nha ban do',n2-n1,'nha lang',len(H)-n2,'| cay',len(C),'|',round(tot/1e6,2),'MB',area,'nuoc ha',round(UB.area/1e4),flush=True)
 if __name__=='__main__':
     shutil.rmtree(OUT,ignore_errors=True)
